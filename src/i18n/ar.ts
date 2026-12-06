@@ -244,6 +244,29 @@ const projects: Project[] = [
     stack: ['Kubernetes (k3s)', 'Docker', 'Nginx', 'PHP', 'Let’s Encrypt', 'JavaScript'],
     links: [{ label: 'الموقع المباشر', href: 'https://teravita.sa/' }],
   },
+  {
+    slug: 'alnassar-office-website',
+    title: 'موقع مكتب أ.د. صالح النصار',
+    category: 'موقع ثابت',
+    type: 'فردي',
+    image: 'alnassar-office',
+    summary: 'موقع ثابت ثنائي اللغة حلّ محل WordPress لمكتب استشارات وأبحاث، يُنشر من GitHub إلى Cloudflare Pages بلا تكلفة استضافة.',
+    problem: 'كان الموقع القديم على WordPress باستضافة مدفوعة، وفيه روابط تحميل تفتح أبحاثاً خاطئة وملخصات غير مطابقة، ولا توجد نسخة إنجليزية متكاملة.',
+    flow: ['Git push', 'بناء Cloudflare', 'رابط معاينة', 'الدمج في main', 'الإنتاج'],
+    built: [
+      'موقع بـ Astro وTailwind CSS بالعربية (RTL) والإنجليزية: 7 صفحات، ومحتوى في Content Collections بتحقق من الحقول.',
+      'ترحيل 15 مقالة و37 كتاباً وبحثاً مع ملفات PDF، ومطابقة كل عنصر مع ملفه الأصلي لتصحيح الروابط والملخصات الخاطئة.',
+      'نشر مستمر على Cloudflare Pages برابط معاينة لكل فرع، ولوحة تحكم للمحتوى مبنية على Git (Sveltia CMS).',
+      'نقل النطاق: توحيد DNS على GoDaddy، وسجل CNAME لـ www، وتحويل 301 من النطاق الأساسي، وSSL، ثم إيقاف الاستضافة القديمة بعد نسخة احتياطية كاملة.',
+      'تهيئة لمحركات البحث: canonical وhreflang وsitemap ثنائي اللغة ووسوم Open Graph وGoogle Tag Manager.',
+    ],
+    outcomes: [
+      'إطلاق خلال أربعة أسابيع تقريباً، وأكثر من 40 تحديثاً يصل كل منها للإنتاج خلال دقائق.',
+      'استضافة بلا تكلفة، ولا WordPress ولا إضافات ولا قاعدة بيانات تحتاج تحديثاً.',
+    ],
+    stack: ['Astro', 'Cloudflare Pages', 'GitHub', 'Tailwind CSS', 'TypeScript', 'Sveltia CMS', 'GoDaddy DNS'],
+    links: [{ label: 'الموقع المباشر', href: 'https://www.alnassaroffice.com/' }],
+  },
 ];
 
 export const ar: Content = {

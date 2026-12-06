@@ -268,6 +268,29 @@ const projects: Project[] = [
     stack: ['Kubernetes (k3s)', 'Docker', 'Nginx', 'PHP', 'Let’s Encrypt', 'JavaScript'],
     links: [{ label: 'Live site', href: 'https://teravita.sa/' }],
   },
+  {
+    slug: 'alnassar-office-website',
+    title: 'Prof. Saleh Al-Nassar Office Website',
+    category: 'Static website',
+    type: 'Solo',
+    image: 'alnassar-office',
+    summary: 'A bilingual static site that replaced a WordPress install for a consulting and research office, deployed from GitHub to Cloudflare Pages at zero hosting cost.',
+    problem: 'The old WordPress site ran on paid hosting, had download links opening the wrong papers and mismatched abstracts, and no complete English version.',
+    flow: ['Git push', 'Cloudflare build', 'Preview URL', 'Merge to main', 'Production'],
+    built: [
+      'Astro + Tailwind CSS site in Arabic (RTL) and English: 7 pages, schema-validated content collections.',
+      'Migrated 15 articles and 37 books and papers with their PDFs, checking each against its source file to fix wrong links and abstracts.',
+      'Continuous deployment on Cloudflare Pages with a preview URL per branch, plus a Git-based content admin (Sveltia CMS).',
+      'Domain cutover: DNS consolidated on GoDaddy, www CNAME, 301 from the apex, SSL, then retired the old hosting after a full backup.',
+      'SEO: canonical URLs, hreflang, bilingual sitemap, Open Graph and Google Tag Manager.',
+    ],
+    outcomes: [
+      'Live in about four weeks, with 40+ updates each reaching production within minutes.',
+      'Zero hosting cost and no WordPress, plugins or database to patch.',
+    ],
+    stack: ['Astro', 'Cloudflare Pages', 'GitHub', 'Tailwind CSS', 'TypeScript', 'Sveltia CMS', 'GoDaddy DNS'],
+    links: [{ label: 'Live site', href: 'https://www.alnassaroffice.com/' }],
+  },
 ];
 
 export const en: Content = {
