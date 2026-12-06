@@ -291,6 +291,29 @@ const projects: Project[] = [
     stack: ['Astro', 'Cloudflare Pages', 'GitHub', 'Tailwind CSS', 'TypeScript', 'Sveltia CMS', 'GoDaddy DNS'],
     links: [{ label: 'Live site', href: 'https://www.alnassaroffice.com/' }],
   },
+  {
+    slug: 'athar-alkhibrat-landing',
+    title: 'Athar Alkhibrat Landing Page',
+    category: 'Corporate website',
+    type: 'Team',
+    image: 'athar-alkhibrat',
+    summary: 'A Saudi expert house’s bilingual landing page, taken over from a previous developer, then rebuilt in Astro with a new visual identity, CI quality gates and a serverless contact form.',
+    problem: 'The inherited site was one static HTML file with both languages swapped by JavaScript, no working contact form, no deployment pipeline and no quality checks.',
+    flow: ['Feature branch', 'PR + CI checks', 'Preview on dev', 'Merge to main', 'Cloudflare Pages'],
+    built: [
+      'Rebuilt in Astro as real Arabic (RTL) and English pages; the build fails if a translation is missing.',
+      'Serverless contact form on a Cloudflare Pages Function with Turnstile and a honeypot, sending through Resend; previews run in dry-run mode.',
+      'CI on every PR: formatting, translations, types, HTML, WCAG AA contrast, broken links and Lighthouse budgets.',
+      'Domain on GoDaddy DNS (www CNAME, apex 301) and Resend DKIM records, without touching the company’s Microsoft 365 mail.',
+      'New visual identity: SVG logos, Navy/Gold tokens, Lucide icons replacing 23 PNGs, strict CSP and a bilingual privacy policy.',
+    ],
+    outcomes: [
+      'Lighthouse 96–100 in every category, in both languages.',
+      'From a one-file site to a tested, reversible release flow in three days.',
+    ],
+    stack: ['Cloudflare Pages', 'Astro', 'GitHub Actions', 'TypeScript', 'Turnstile', 'Resend', 'Lighthouse CI', 'Playwright', 'GoDaddy DNS'],
+    links: [{ label: 'Live site', href: 'https://www.atharalkhibrat.com/' }],
+  },
 ];
 
 export const en: Content = {

@@ -267,6 +267,29 @@ const projects: Project[] = [
     stack: ['Astro', 'Cloudflare Pages', 'GitHub', 'Tailwind CSS', 'TypeScript', 'Sveltia CMS', 'GoDaddy DNS'],
     links: [{ label: 'الموقع المباشر', href: 'https://www.alnassaroffice.com/' }],
   },
+  {
+    slug: 'athar-alkhibrat-landing',
+    title: 'صفحة هبوط مؤسسة أثر الخبرات',
+    category: 'موقع شركة',
+    type: 'فريق',
+    image: 'athar-alkhibrat',
+    summary: 'صفحة هبوط ثنائية اللغة لبيت خبرة سعودي، استلمتها من مطوّر سابق ثم أعدت بناءها بـ Astro بهوية بصرية جديدة وفحوصات جودة آلية ونموذج تواصل بدون خادم.',
+    problem: 'كان الموقع المستلَم ملف HTML ثابتاً واحداً تتبدّل فيه اللغتان بـ JavaScript، بلا نموذج تواصل يعمل ولا مسار نشر ولا فحوصات جودة.',
+    flow: ['فرع ميزة', 'PR وفحوصات CI', 'معاينة على dev', 'الدمج في main', 'Cloudflare Pages'],
+    built: [
+      'إعادة بناء بـ Astro كصفحات عربية (RTL) وإنجليزية حقيقية، والبناء يفشل إذا نقصت ترجمة.',
+      'نموذج تواصل على Cloudflare Pages Function محمي بـ Turnstile وحقل مصيدة، يرسل عبر Resend، ونسخ المعاينة تعمل بوضع تجريبي.',
+      'CI على كل PR: التنسيق، والترجمة، والأنواع، وHTML، وتباين WCAG AA، والروابط المكسورة، وحدود Lighthouse.',
+      'النطاق على DNS في GoDaddy (CNAME لـ www وتحويل 301 من النطاق الأساسي) وسجلات DKIM لـ Resend، دون المساس ببريد Microsoft 365.',
+      'هوية بصرية جديدة: شعارات SVG، وألوان كحلي وذهبي، وأيقونات Lucide بدل 23 صورة PNG، وCSP صارمة، وسياسة خصوصية بلغتين.',
+    ],
+    outcomes: [
+      'Lighthouse بين 96 و100 في كل المحاور وباللغتين.',
+      'من موقع بملف واحد إلى مسار إطلاق مُختبَر وقابل للتراجع خلال ثلاثة أيام.',
+    ],
+    stack: ['Cloudflare Pages', 'Astro', 'GitHub Actions', 'TypeScript', 'Turnstile', 'Resend', 'Lighthouse CI', 'Playwright', 'GoDaddy DNS'],
+    links: [{ label: 'الموقع المباشر', href: 'https://www.atharalkhibrat.com/' }],
+  },
 ];
 
 export const ar: Content = {
