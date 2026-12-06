@@ -15,7 +15,7 @@ description: Add or update a project case study on Jana's portfolio. Use when th
    - `outcomes`: 2–3 bullets, results only, no fluff.
    - `stack`: most important first (cards show the first 4).
    - Team projects: credit teammates in `summary` ("Built with …").
-4. **Order**: the array order is the carousel order. The first item is the first slide visitors see, so it should be the strongest infra/DevOps project.
+4. **Order**: the array order is the carousel order, **newest project first** (a new project goes at the top unless it is older than existing ones). Each project is shareable at `/#<slug>` (and `/ar/#<slug>`), so never rename an existing slug.
 5. Stats and the hero terminal derive project count automatically; nothing else to update.
 6. Run `npm run build`; confirm no errors.
 

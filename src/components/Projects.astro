@@ -34,9 +34,9 @@ const img = (name: string) => images[`../assets/projects/${name}.png`].default;
                   <Image
                     src={img(p.image)}
                     alt=""
-                    widths={[640, 960, 1400]}
-                    sizes="(min-width: 900px) 720px, 92vw"
-                    loading={i < 2 ? 'eager' : 'lazy'}
+                    widths={[480, 720, 1000]}
+                    sizes="(min-width: 1100px) 300px, (min-width: 640px) 46vw, 92vw"
+                    loading={i < 4 ? 'eager' : 'lazy'}
                   />
                 </div>
                 <div class="card-body">
@@ -48,7 +48,7 @@ const img = (name: string) => images[`../assets/projects/${name}.png`].default;
                   <h3 class="card-title">{p.title}</h3>
                   <p class="card-summary">{p.summary}</p>
                   <ul class="card-stack" aria-label={ui.stack}>
-                    {p.stack.slice(0, 6).map((s) => <li class="chip">{s}</li>)}
+                    {p.stack.slice(0, 4).map((s) => <li class="chip">{s}</li>)}
                   </ul>
                   <span class="card-cta mono" aria-hidden="true">{ui.read} <i>{t.ui.arrow}</i></span>
                 </div>
@@ -88,9 +88,15 @@ const img = (name: string) => images[`../assets/projects/${name}.png`].default;
   <div class="drawer-panel">
     <div class="drawer-top">
       <span class="mono drawer-crumb">{ui.caseStudy}</span>
-      <button type="button" class="drawer-close" data-drawer-close aria-label={ui.closeCase}>
-        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 3.5l9 9m0-9-9 9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"></path></svg>
-      </button>
+      <div class="drawer-actions">
+        <button type="button" class="drawer-copy mono" data-copy-link data-label={ui.copyLink} data-done={ui.linkCopied}>
+          <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M6.5 9.5a3 3 0 0 0 4.24 0l2.12-2.12a3 3 0 0 0-4.24-4.24l-.7.7M9.5 6.5a3 3 0 0 0-4.24 0L3.14 8.62a3 3 0 0 0 4.24 4.24l.7-.7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path></svg>
+          <span data-copy-text aria-live="polite">{ui.copyLink}</span>
+        </button>
+        <button type="button" class="drawer-close" data-drawer-close aria-label={ui.closeCase}>
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 3.5l9 9m0-9-9 9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"></path></svg>
+        </button>
+      </div>
     </div>
 
     {
@@ -146,39 +152,52 @@ const img = (name: string) => images[`../assets/projects/${name}.png`].default;
   const nextBtn = carousel.querySelector<HTMLButtonElement>('[data-next]')!;
   const currentEl = carousel.querySelector('[data-current]')!;
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const pad2 = (n: number) => String(n).padStart(2, '0');
+  // Index of the first visible card; the view shows `perView` cards (1, 2 or 4 by width).
   let current = 0;
 
+  // Distance between the starts of two neighbouring cards (card width + gap).
+  const step = () => (slides.length > 1 ? Math.abs(slides[1].offsetLeft - slides[0].offsetLeft) : track.clientWidth);
+  const perView = () => Math.max(1, Math.round((track.clientWidth + step() - slides[0].offsetWidth) / step()));
+  const maxStart = () => Math.max(0, slides.length - perView());
+
   function setCurrent(i: number) {
-    current = i;
-    currentEl.textContent = String(i + 1).padStart(2, '0');
-    bars.forEach((b, j) => b.setAttribute('aria-current', String(j === i)));
-    prevBtn.disabled = i === 0;
-    nextBtn.disabled = i === slides.length - 1;
-    // Off-screen slides are inert so Tab only reaches the visible project.
-    slides.forEach((s, j) => (s.inert = j !== i));
+    const n = perView();
+    current = Math.max(0, Math.min(maxStart(), i));
+    const last = Math.min(slides.length, current + n);
+    currentEl.textContent = n === 1 ? pad2(current + 1) : `${pad2(current + 1)}–${pad2(last)}`;
+    bars.forEach((b, j) => b.setAttribute('aria-current', String(j >= current && j < last)));
+    prevBtn.disabled = current === 0;
+    nextBtn.disabled = current >= maxStart();
+    // Off-screen cards are inert so Tab only reaches the visible projects.
+    slides.forEach((s, j) => (s.inert = j < current || j >= last));
   }
 
-  function goTo(i: number) {
-    const target = Math.max(0, Math.min(slides.length - 1, i));
+  function goTo(i: number, smooth = true) {
+    const target = Math.max(0, Math.min(maxStart(), i));
     // Scroll the track itself (not scrollIntoView) so the page never jumps.
     // offsetLeft is relative to the track in both LTR and RTL layouts.
     const left = slides[target].offsetLeft - slides[0].offsetLeft;
-    track.scrollTo({ left, behavior: reduceMotion.matches ? 'auto' : 'smooth' });
+    track.scrollTo({ left, behavior: smooth && !reduceMotion.matches ? 'smooth' : 'auto' });
     setCurrent(target);
   }
 
-  prevBtn.addEventListener('click', () => goTo(current - 1));
-  nextBtn.addEventListener('click', () => goTo(current + 1));
+  prevBtn.addEventListener('click', () => goTo(current - perView()));
+  nextBtn.addEventListener('click', () => goTo(current + perView()));
   bars.forEach((b) => b.addEventListener('click', () => goTo(Number(b.dataset.goto))));
 
-  // Keep state in sync with swipes / trackpad scrolling.
-  const slideIO = new IntersectionObserver(
-    (entries) => {
-      for (const e of entries) if (e.isIntersecting) setCurrent(slides.indexOf(e.target as HTMLElement));
+  // Keep state in sync with swipes / trackpad scrolling (scrollLeft is negative in RTL).
+  let raf = 0;
+  track.addEventListener(
+    'scroll',
+    () => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => setCurrent(Math.round(Math.abs(track.scrollLeft) / step())));
     },
-    { root: track, threshold: 0.6 },
+    { passive: true },
   );
-  slides.forEach((s) => slideIO.observe(s));
+  // Breakpoint changes alter how many cards fit.
+  new ResizeObserver(() => setCurrent(Math.round(Math.abs(track.scrollLeft) / step()))).observe(track);
 
   // Arrow keys while focus is inside the carousel; direction follows reading order.
   const rtl = document.documentElement.dir === 'rtl';
@@ -186,7 +205,7 @@ const img = (name: string) => images[`../assets/projects/${name}.png`].default;
     if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
     e.preventDefault();
     const forward = (e.key === 'ArrowRight') !== rtl;
-    goTo(current + (forward ? 1 : -1));
+    goTo(current + (forward ? perView() : -perView()));
   });
 
   setCurrent(0);
@@ -197,20 +216,57 @@ const img = (name: string) => images[`../assets/projects/${name}.png`].default;
   let lastTrigger: HTMLElement | null = null;
   let timer: number | undefined;
 
+  const slugs = new Set(cases.map((c) => c.dataset.case!));
+  const copyBtn = drawer.querySelector<HTMLButtonElement>('[data-copy-link]')!;
+  const copyText = copyBtn.querySelector('[data-copy-text]')!;
+  let copyTimer: number | undefined;
+
+  // Each case study is shareable as /#<slug> (or /ar/#<slug>); the page stays a single route.
+  const setHash = (slug: string | null) =>
+    history.replaceState(history.state, '', slug ? `#${slug}` : location.pathname + location.search);
+
   function open(slug: string, trigger: HTMLElement) {
     lastTrigger = trigger;
     window.clearTimeout(timer);
     cases.forEach((c) => (c.hidden = c.dataset.case !== slug));
     drawer.setAttribute('aria-labelledby', `case-title-${slug}`);
+    window.clearTimeout(copyTimer);
+    copyText.textContent = copyBtn.dataset.label!;
+    setHash(slug);
+    if (drawer.open) {
+      panel.scrollTop = 0;
+      return;
+    }
     panel.scrollTop = 0;
     drawer.showModal();
     document.documentElement.classList.add('menu-open');
     requestAnimationFrame(() => requestAnimationFrame(() => (drawer.dataset.state = 'open')));
   }
 
+  function openFromHash() {
+    const slug = decodeURIComponent(location.hash.slice(1));
+    if (!slugs.has(slug)) return;
+    const i = slides.findIndex((s) => s.querySelector(`[data-open-case="${slug}"]`));
+    document.getElementById('projects')!.scrollIntoView({ block: 'start' });
+    goTo(i, false);
+    open(slug, slides[i].querySelector<HTMLElement>('[data-open-case]')!);
+  }
+
+  copyBtn.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(location.href);
+      copyText.textContent = copyBtn.dataset.done!;
+      window.clearTimeout(copyTimer);
+      copyTimer = window.setTimeout(() => (copyText.textContent = copyBtn.dataset.label!), 2000);
+    } catch {
+      /* Clipboard blocked: the address bar still holds the shareable link. */
+    }
+  });
+
   function close() {
     if (!drawer.open || drawer.dataset.state === 'closing') return;
     drawer.dataset.state = 'closing';
+    setHash(null);
     const done = () => {
       window.clearTimeout(timer);
       panel.removeEventListener('transitionend', onEnd);
@@ -236,6 +292,10 @@ const img = (name: string) => images[`../assets/projects/${name}.png`].default;
   drawer.addEventListener('click', (e) => {
     if (e.target === drawer) close();
   });
+
+  // Shared links: open on load, and when the hash is edited/pasted on an open page.
+  openFromHash();
+  window.addEventListener('hashchange', openFromHash);
 </script>
 
 <style>
@@ -250,38 +310,45 @@ const img = (name: string) => images[`../assets/projects/${name}.png`].default;
     padding: 0;
     display: grid;
     grid-auto-flow: column;
-    grid-auto-columns: 100%;
-    gap: 24px;
+    --per-view: 1;
+    --gap: 16px;
+    grid-auto-columns: calc((100% - (var(--per-view) - 1) * var(--gap)) / var(--per-view));
+    gap: var(--gap);
     overflow-x: auto;
     overscroll-behavior-x: contain;
     scroll-snap-type: x mandatory;
     scrollbar-width: none;
     border-radius: var(--radius);
   }
+  @media (min-width: 640px) {
+    .track {
+      --per-view: 2;
+      --gap: 20px;
+    }
+  }
+  @media (min-width: 1100px) {
+    .track {
+      --per-view: 4;
+    }
+  }
   .track::-webkit-scrollbar {
     display: none;
   }
   .slide {
     display: grid;
+    min-width: 0;
     scroll-snap-align: start;
-    scroll-snap-stop: always;
   }
 
   .card {
     position: relative;
     display: grid;
     grid-template-rows: auto 1fr;
+    min-width: 0;
     border-radius: var(--radius);
     background: var(--surface);
     box-shadow: inset 0 0 0 1px var(--line);
     overflow: hidden;
-  }
-  @media (min-width: 900px) {
-    .card {
-      grid-template-columns: 1.35fr 1fr;
-      grid-template-rows: none;
-      min-height: 480px;
-    }
   }
 
   /* The whole card is one big button (stretched hit area). */
@@ -300,12 +367,6 @@ const img = (name: string) => images[`../assets/projects/${name}.png`].default;
     overflow: hidden;
     background: var(--surface-2);
   }
-  @media (min-width: 900px) {
-    .card-media {
-      aspect-ratio: auto;
-      height: 100%;
-    }
-  }
   .card-media img {
     width: 100%;
     height: 100%;
@@ -317,36 +378,45 @@ const img = (name: string) => images[`../assets/projects/${name}.png`].default;
   .card-body {
     display: flex;
     flex-direction: column;
-    gap: 14px;
-    justify-content: center;
-    padding: clamp(22px, 3vw, 48px);
+    gap: 12px;
+    padding: 20px;
   }
   .card-meta {
     margin: 0;
     display: flex;
-    flex-wrap: wrap;
-    gap: 6px 14px;
+    align-items: baseline;
+    gap: 12px;
     color: var(--text-muted);
+  }
+  /* Long categories wrap inside their own slot so the type stays on the first line. */
+  .card-meta > span:nth-child(2) {
+    flex: 1;
+    min-width: 0;
   }
   .card-num {
     color: var(--accent-bright);
   }
   .card-type {
-    margin-inline-start: auto;
     color: var(--text-faint);
   }
   .card-title {
     margin: 0;
-    font-size: clamp(24px, 2.8vw, 40px);
+    font-size: 21px;
     font-weight: 600;
-    line-height: 1.12;
-    letter-spacing: -0.02em;
+    line-height: 1.2;
+    letter-spacing: -0.01em;
     text-wrap: balance;
   }
   .card-summary {
     margin: 0;
+    font-size: 15px;
     color: var(--text-muted);
     text-wrap: pretty;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 4;
+    line-clamp: 4;
+    overflow: hidden;
   }
   .card-stack {
     list-style: none;
@@ -357,7 +427,8 @@ const img = (name: string) => images[`../assets/projects/${name}.png`].default;
     gap: 6px;
   }
   .card-cta {
-    margin-top: 8px;
+    margin-top: auto;
+    padding-top: 4px;
     color: var(--text);
   }
   .card-cta i {
@@ -554,6 +625,38 @@ const img = (name: string) => images[`../assets/projects/${name}.png`].default;
   }
   .drawer-crumb {
     color: var(--text-faint);
+  }
+  .drawer-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .drawer-copy {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 40px;
+    padding-inline: 14px;
+    border-radius: 999px;
+    border: 1px solid var(--line-strong);
+    color: var(--text-muted);
+    transition:
+      transform 160ms var(--ease-out),
+      border-color 200ms ease,
+      color 200ms ease;
+  }
+  .drawer-copy svg {
+    width: 15px;
+    height: 15px;
+  }
+  .drawer-copy:active {
+    transform: scale(0.97);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .drawer-copy:hover {
+      border-color: var(--text-muted);
+      color: var(--text);
+    }
   }
   .drawer-close {
     display: grid;
